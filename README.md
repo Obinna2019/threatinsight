@@ -13,7 +13,8 @@ packaged rewrite of `improved_port_scanner.py`.
 Requires Python 3.10 or newer. No third-party runtime dependencies.
 
 ```bash
-cd scanner_package
+git clone https://github.com/Obinna2019/threatinsight
+cd threatinsight
 python -m pip install -e ".[dev]"   # editable install with test tools
 ```
 
@@ -173,5 +174,4 @@ See [SECURITY.md](SECURITY.md) for the threat model and assurance measures. CI
 push and pull request across Linux, macOS and Windows. A `.pre-commit-config.yaml`
 runs ruff and gitleaks (secret scanning) on each commit.
 
-> If you move to the project-root layout, move the `.github/` folder to the repo
-> root and adjust the `working-directory` in the workflow.
+

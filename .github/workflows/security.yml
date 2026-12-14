@@ -12,9 +12,6 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python: ["3.11", "3.12", "3.13"]
-    defaults:
-      run:
-        working-directory: scanner_package
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
