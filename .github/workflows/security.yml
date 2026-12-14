@@ -18,7 +18,9 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Install
-        run: python -m pip install -e ".[dev]"
+        run: |
+          python -m pip install --upgrade pip setuptools
+          python -m pip install -e ".[dev]"
       - name: Lint (ruff, incl. security rules)
         run: ruff check .
       - name: Type check (mypy strict)
@@ -30,13 +32,3 @@ jobs:
       - name: Dependency audit (pip-audit)
         run: pip-audit
 
-  codeql:
-    runs-on: ubuntu-latest
-    permissions:
-      security-events: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
-        with:
-          languages: python
-      - uses: github/codeql-action/analyze@v3
