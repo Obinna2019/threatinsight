@@ -1,3 +1,5 @@
+import sys
+
 from port_scanner import PortScanner, PortState, ScanConfig
 from port_scanner.models import PortResult, ResultFilter, TargetResult
 from port_scanner.scanner import scan_port
@@ -11,7 +13,12 @@ def test_scan_port_open_with_banner(open_port: int) -> None:
 
 
 def test_scan_port_closed(closed_port: int) -> None:
-    assert scan_port("127.0.0.1", closed_port, timeout=1.0).state is PortState.CLOSED
+    state = scan_port("127.0.0.1", closed_port, timeout=1.0).state
+    # Windows often reports an unused port as filtered (timeout) rather than refused.
+    expected = {PortState.CLOSED}
+    if sys.platform == "win32":
+        expected.add(PortState.FILTERED)
+    assert state in expected
 
 
 def test_scanner_scans_all_ports(open_port: int, closed_port: int) -> None:
