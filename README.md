@@ -1,5 +1,11 @@
 # ThreatInsight
 
+[![CI](https://github.com/Obinna2019/threatinsight/actions/workflows/security.yml/badge.svg)](https://github.com/Obinna2019/threatinsight/actions/workflows/security.yml)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Checks](https://img.shields.io/badge/mypy%20%7C%20ruff%20%7C%20bandit-clean-brightgreen)](https://github.com/Obinna2019/threatinsight/actions)
+[![Coverage](https://img.shields.io/badge/coverage-~85%25-brightgreen)](https://github.com/Obinna2019/threatinsight/actions)
+
 > Enhanced Port Scanner (package version)
 
 A multithreaded TCP connect scanner that can also check open services for known
@@ -7,6 +13,35 @@ vulnerabilities and insecure configuration, with TXT/CSV/JSON reports. This is t
 packaged rewrite of `improved_port_scanner.py`.
 
 > Only scan hosts and networks you own or have written permission to test.
+
+## Design and security
+
+ThreatInsight is built as a small, typed Python package with a clear separation of
+concerns, and it treats everything it reads from the network as hostile input.
+
+**Architecture**
+
+- `scanner.py` does the concurrent TCP connect scan and returns typed results.
+- `vuln/` is the assessment layer. `engine.py` drives per-port checks; `probes.py`
+  holds the read-only network probes; `fingerprint.py` identifies products and
+  versions; `checks.py` turns probe output into findings; `rules.py` and
+  `lifecycle.py` hold the CVE and end-of-life knowledge; `certparse.py` is a
+  minimal X.509/DER parser; `nvd.py` is an optional, cached NVD client.
+- `cli.py`, `output.py` and `report` formatting sit on top; the core is usable as
+  a library without the CLI.
+
+**Security posture** (full threat model in [SECURITY.md](SECURITY.md))
+
+- Every banner, HTTP header, TLS certificate, SSH KEXINIT packet and NVD response
+  is untrusted. All reads are size-bounded, all sockets have timeouts, and the
+  three binary/text parsers are covered by **property-based fuzz tests**.
+- Active, intrusive behaviour is opt-in, and vulnerability scans of public
+  addresses are refused without an explicit `--authorized` flag.
+- No runtime dependencies, so the dependency attack surface is minimal.
+
+**Quality gates** (enforced in CI across Linux, macOS and Windows on Python
+3.11-3.13): `pytest` (105 tests, ~85% branch coverage, floor of 80%),
+`mypy --strict`, `ruff` with security rules, `bandit`, and `pip-audit`.
 
 ## Install
 

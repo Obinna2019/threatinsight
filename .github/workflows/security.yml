@@ -25,8 +25,8 @@ jobs:
         run: ruff check .
       - name: Type check (mypy strict)
         run: mypy
-      - name: Tests
-        run: pytest -q
+      - name: Tests (with coverage gate)
+        run: pytest -q --cov=port_scanner --cov-report=term-missing --cov-fail-under=80
       - name: SAST (bandit)
         run: bandit -r src -ll
       - name: Dependency audit (pip-audit)
